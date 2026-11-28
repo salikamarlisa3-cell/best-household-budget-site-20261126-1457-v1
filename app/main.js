@@ -28,6 +28,7 @@ function loadState() {
 
 let state = loadState();
 let editingId = null;
+let txFilter = 'all';
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -83,7 +84,9 @@ function viewHome() {
 }
 
 function viewTransactions() {
-  const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
+  const all = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = txFilter === 'all' ? all : all.filter((t) => t.kind === txFilter || t.category === txFilter);
+  const filteredNet = sorted.reduce((s, t) => s + (t.kind === 'income' ? t.amount : -t.amount), 0);
   const editing = editingId ? state.transactions.find((t) => t.id === editingId) : null;
   return `${nav('#/transaksi')}
   <h2>Transaksi ${MONTH_LABEL}</h2>
@@ -106,8 +109,18 @@ function viewTransactions() {
     <p class="muted" id="form-msg" aria-live="polite"></p>
   </section>
   <section class="panel">
+    <form class="filter-row" id="filter-form">
+      <label>Tampilkan
+        <select name="filter" id="f-filter">
+          <option value="all" ${txFilter === 'all' ? 'selected' : ''}>Semua transaksi</option>
+          <option value="income" ${txFilter === 'income' ? 'selected' : ''}>Pemasukan saja</option>
+          <option value="expense" ${txFilter === 'expense' ? 'selected' : ''}>Pengeluaran saja</option>
+          ${CATEGORIES.map((c) => `<option value="${c.id}" ${txFilter === c.id ? 'selected' : ''}>${c.icon} ${esc(c.label)}</option>`).join('')}
+        </select></label>
+      <p class="muted" id="filter-summary">Menampilkan ${sorted.length} dari ${all.length} transaksi · bersih ${rupiah(filteredNet)}</p>
+    </form>
     <table class="tx"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th class="num">Jumlah</th><th>Aksi</th></tr></thead>
-    <tbody>${sorted.map(txRow).join('')}</tbody></table>
+    <tbody>${sorted.length ? sorted.map(txRow).join('') : '<tr><td colspan="5" class="muted">Tidak ada transaksi yang cocok dengan saringan ini.</td></tr>'}</tbody></table>
   </section>`;
 }
 
@@ -150,12 +163,13 @@ function viewReport() {
   const inc = byCategory(state.transactions, 'income');
   const biggest = exp[0];
   const savingRate = t.income > 0 ? Math.round((t.balance / t.income) * 100) : 0;
-  const dailyAvg = Math.round(t.expense / 22);
+  const lastDay = state.transactions.reduce((m, x) => Math.max(m, Number(x.date.slice(8, 10)) || 1), 1);
+  const dailyAvg = Math.round(t.expense / lastDay);
   return `${nav('#/laporan')}
   <h2>Laporan bulanan — ${MONTH_LABEL}</h2>
   <section class="cards">
     <article class="stat"><span>Rasio tabungan</span><strong>${savingRate}%</strong><small>dari pemasukan masih tersisa</small></article>
-    <article class="stat"><span>Rata-rata keluar / hari</span><strong>${rupiah(dailyAvg)}</strong><small>dihitung 1–22 November</small></article>
+    <article class="stat"><span>Rata-rata keluar / hari</span><strong>${rupiah(dailyAvg)}</strong><small>dihitung 1–${lastDay} November, dari tanggal transaksi terakhir</small></article>
     <article class="stat"><span>Kategori terbesar</span><strong>${biggest ? esc(biggest.cat.label) : '-'}</strong><small>${biggest ? rupiah(biggest.amount) : ''}</small></article>
   </section>
   <section class="panel"><h3>Ke mana uang pergi</h3>${donutChart(exp)}</section>
@@ -179,6 +193,8 @@ function render() {
 }
 
 function wire() {
+  const filterSel = document.getElementById('f-filter');
+  if (filterSel) filterSel.addEventListener('change', () => { txFilter = filterSel.value; render(); });
   const form = document.getElementById('tx-form');
   if (form) {
     const kindSel = document.getElementById('f-kind');

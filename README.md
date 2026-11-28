@@ -9,7 +9,7 @@ Entry for **[best-household-budget-site-20261126-1457](https://make.fun/bounty/b
 ## What it does
 
 - **Ringkasan (dashboard)** — income, spending, remaining balance and transaction count for November 2026, all computed live from the transactions, plus a hand-drawn SVG bar chart of spending per category.
-- **Transaksi** — add, edit and delete income and expense entries with categories, dates, amounts and notes. Totals everywhere update immediately.
+- **Transaksi** — add, edit and delete income and expense entries with categories, dates, amounts and notes. Totals everywhere update immediately. A filter narrows the list to income only, expenses only, or a single category, and shows the filtered count and net total.
 - **Anggaran** — a monthly limit per expense category with progress bars; a category that passes its limit turns red and raises a visible warning banner on every page (the seed data deliberately puts Hiburan & Jajan over its limit, as a real family would see mid-month). Limits are editable.
 - **Tabungan** — three savings goals with progress, monthly-pace estimates, top-up forms, and a form to create a new goal.
 - **Laporan** — a monthly report with a hand-drawn SVG donut of where the money went, income by source, savings rate, daily average spend, and a written conclusion generated from the actual figures.
