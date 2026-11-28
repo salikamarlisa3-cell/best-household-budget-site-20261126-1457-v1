@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasRumah — Anggaran Keluarga</title>
+<meta name="description" content="KasRumah: catat pemasukan dan pengeluaran keluarga, pantau batas tiap kategori, dan kejar target tabungan. Semua tersimpan di perangkatmu.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="#/">🏡 KasRumah</a>
+  <span class="head-note">Anggaran keluarga, tanpa ribet</span>
+  <button type="button" id="reset-data" class="reset">Muat ulang contoh</button>
+</header>
+<main id="app"></main>
+<footer class="site-foot">
+  <p>KasRumah menyimpan data hanya di browser perangkat ini (localStorage). Tidak ada akun, tidak ada unggahan, dan situs ini tetap jalan tanpa internet.</p>
+</footer>
+<script>
+  // The reset button lives outside the routed view, so wire it here
+  // with a tiny inline handler that clears the same storage key the
+  // app uses and reloads to the seed figures.
+  document.getElementById('reset-data').addEventListener('click', function () {
+    try { localStorage.removeItem('kasrumah-v1'); } catch (e) {}
+    location.hash = '#/';
+    location.reload();
+  });
+</script>
+</body>
+</html>
